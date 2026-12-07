@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Windward Squadron emblem: original brass roundel, winged compass star -->
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d28c"/>
+      <stop offset="1" stop-color="#a8792f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#253040"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#b)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="23.5" fill="none" stroke="#e8dcc0" stroke-width="0.8" stroke-dasharray="2 2.4"/>
+  <path d="M32 33 C24 30 15 29 7 31 C14 34 21 36 28 37 Z" fill="#e8dcc0"/>
+  <path d="M32 33 C40 30 49 29 57 31 C50 34 43 36 36 37 Z" fill="#e8dcc0"/>
+  <path d="M29 35.5 C23 35 17 34.5 11 35.5 M35 35.5 C41 35 47 34.5 53 35.5" stroke="#253040" stroke-width="0.9" fill="none"/>
+  <path d="M32 12 L35.2 28.8 L32 33 L28.8 28.8 Z" fill="url(#b)"/>
+  <path d="M32 50 L34 38 L32 35 L30 38 Z" fill="url(#b)" opacity="0.85"/>
+  <path d="M26 42 L32 47 L38 42" fill="none" stroke="#c79a48" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="2.6" fill="#c79a48" stroke="#253040" stroke-width="0.8"/>
+</svg>

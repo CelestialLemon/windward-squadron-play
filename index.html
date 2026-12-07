@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Windward Squadron — a stylized, fictional vintage-prop arcade flight game for the browser." />
+    <meta name="theme-color" content="#1d2531" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Windward Squadron</title>
+    <script type="module" crossorigin src="./assets/index-C9bcjG5U.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-ChXaYPYP.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D7pFfcTg.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="3D flight view"></canvas>
+
+      <div id="loading" class="loading">
+        <img src="./favicon.svg" alt="" width="72" height="72" />
+        <p>Warming the engine…</p>
+      </div>
+
+      <div id="ui" class="ui">
+        <!-- Title / Hangar -->
+        <section id="screen-hangar" class="screen screen-hangar" hidden>
+          <header class="brand">
+            <img class="brand-emblem" src="./favicon.svg" alt="" width="68" height="68" />
+            <div>
+              <p class="eyebrow">Patrol Wing · W-44 Kestrel</p>
+              <h1>Windward Squadron</h1>
+              <p class="tagline">Cinematic skies. Gentle stick. Purely fictional sorties.</p>
+            </div>
+          </header>
+          <ol id="mission-list" class="mission-list"></ol>
+          <p class="callout desktop-callout" role="note"><strong>Desktop Keyboard Recommended</strong> Windward Squadron is tuned for keyboard + mouse. On phones, enable <em>Touch Flight (Beta)</em> below.</p>
+          <div class="row">
+            <button id="btn-fly" class="btn btn-primary" type="button">Open Briefing</button>
+          </div>
+          <label class="toggle touch-toggle"><input id="hangar-touch" type="checkbox" /> Touch Flight (Beta) — on-screen stick &amp; buttons</label>
+          <details class="card controls-card">
+            <summary>Flight controls</summary>
+            <dl class="keys">
+              <dt><kbd>W</kbd>/<kbd>S</kbd> · <kbd>↑</kbd>/<kbd>↓</kbd></dt><dd>Climb / dive</dd>
+              <dt><kbd>A</kbd>/<kbd>D</kbd> · <kbd>←</kbd>/<kbd>→</kbd></dt><dd>Bank &amp; turn</dd>
+              <dt><kbd>Shift</kbd> · <kbd>E</kbd></dt><dd>Boost</dd>
+              <dt><kbd>Q</kbd> · <kbd>X</kbd></dt><dd>Airbrake / tight turn</dd>
+              <dt><kbd>Space</kbd> · Click</dt><dd>Pulse burst</dd>
+              <dt><kbd>R</kbd></dt><dd>Barrel roll (dodge)</dd>
+              <dt><kbd>C</kbd></dt><dd>Mouse-steer assist</dd>
+              <dt><kbd>V</kbd></dt><dd>Chase / close camera</dd>
+              <dt><kbd>Esc</kbd> · <kbd>P</kbd></dt><dd>Pause &amp; settings</dd>
+              <dt><kbd>M</kbd></dt><dd>Mute / unmute sound</dd>
+              <dt><kbd>F3</kbd></dt><dd>Performance readout</dd>
+            </dl>
+          </details>
+          <footer class="site-footer">
+            <span>Fictional arcade sorties · all audio synthesized live</span>
+            <a href="./CREDITS.md" target="_blank" rel="noopener">Credits</a>
+            <a href="./THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener">Third-party licenses</a>
+          </footer>
+        </section>
+
+        <!-- Briefing -->
+        <section id="screen-briefing" class="screen screen-briefing" hidden>
+          <p class="eyebrow" id="brief-front"></p>
+          <h2 id="brief-title"></h2>
+          <p class="codename" id="brief-codename"></p>
+          <div id="brief-text" class="brief-text"></div>
+          <ol id="brief-stages" class="stage-list"></ol>
+          <label class="toggle"><input id="brief-invert" type="checkbox" /> Invert pitch (<kbd>W</kbd> dives)</label>
+          <p class="callout desktop-callout" role="note"><strong>Desktop Keyboard Recommended</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>Space</kbd> pulse · <kbd>R</kbd> roll · <kbd>Q</kbd>/<kbd>X</kbd> airbrake. Touch Flight (Beta) is available in Settings.</p>
+          <div class="row">
+            <button id="btn-takeoff" class="btn btn-primary" type="button">Take Off</button>
+            <button id="btn-brief-back" class="btn" type="button">Back to Hangar</button>
+          </div>
+        </section>
+
+        <!-- In-flight HUD -->
+        <div id="hud" class="hud" hidden>
+          <div class="hud-objective">
+            <p class="eyebrow" id="hud-stage"></p>
+            <p class="objective-text" id="hud-objective"></p>
+            <div class="pips" id="hud-pips"></div>
+            <p class="timer" id="hud-timer" hidden></p>
+          </div>
+          <div class="hud-prompt" id="hud-prompt" hidden></div>
+          <div class="hud-toast" id="hud-toast" hidden></div>
+          <div class="hud-warning" id="hud-warning" hidden></div>
+
+          <div class="pipper" aria-hidden="true"><span></span></div>
+          <div class="bracket" id="hud-bracket" hidden><span class="dist" id="hud-dist"></span></div>
+          <div class="beacon-brackets" id="hud-beacons" aria-hidden="true">
+            <div class="bracket beacon" hidden></div>
+            <div class="bracket beacon" hidden></div>
+            <div class="bracket beacon" hidden></div>
+            <div class="bracket beacon" hidden></div>
+          </div>
+          <div class="chevron" id="hud-chevron" hidden></div>
+          <div class="lock" id="hud-lock" hidden></div>
+
+          <div class="hud-gauges">
+            <svg class="boost-arc" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="arc-bg" cx="60" cy="60" r="52" />
+              <circle class="arc-fg" id="hud-boost-arc" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="gauge-center">
+              <span class="value" id="hud-speed">0</span><span class="unit">km/h</span>
+              <span class="value small" id="hud-alt">0</span><span class="unit">m alt</span>
+            </div>
+            <div class="bars">
+              <label>Hull<span class="bar"><span id="hud-hull"></span></span></label>
+              <label>Heat<span class="bar heat"><span id="hud-heat"></span></span></label>
+            </div>
+          </div>
+          <div class="hud-aux">
+            <span id="hud-roll" class="chip">Roll ready</span>
+            <span id="hud-steer" class="chip" hidden>Mouse steer</span>
+            <span class="chip muted"><kbd>Esc</kbd> pause</span>
+          </div>
+
+          <div id="touch-controls" class="touch-controls" hidden>
+            <div class="touch-stick" data-touch="stick"><span class="touch-knob" data-touch="knob"></span></div>
+            <div class="touch-buttons">
+              <button type="button" class="touch-btn fire" data-touch="fire">Pulse</button>
+              <button type="button" class="touch-btn boost" data-touch="boost">Boost</button>
+              <button type="button" class="touch-btn roll" data-touch="roll">Roll</button>
+              <button type="button" class="touch-btn pause" data-touch="pause" aria-label="Pause">II</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause / settings -->
+        <section id="screen-pause" class="screen modal" hidden>
+          <h2>Paused</h2>
+          <div class="stack">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-retry" class="btn" type="button">Retry Checkpoint</button>
+            <button id="btn-restart" class="btn" type="button">Restart Mission</button>
+            <button id="btn-pause-hangar" class="btn" type="button">Return to Hangar</button>
+          </div>
+          <fieldset class="settings">
+            <legend>Settings</legend>
+            <label>Quality
+              <select id="set-quality">
+                <option value="auto">Auto</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label class="toggle"><input id="set-invert" type="checkbox" /> Invert pitch</label>
+            <label class="toggle"><input id="set-steer" type="checkbox" /> Mouse-steer assist</label>
+            <label class="toggle"><input id="set-unlock" type="checkbox" /> Unlock all fronts</label>
+            <label class="toggle"><input id="set-touch" type="checkbox" /> Touch Flight (Beta)</label>
+            <label class="toggle"><input id="set-mute" type="checkbox" /> Mute sound (<kbd>M</kbd>)</label>
+          </fieldset>
+        </section>
+
+        <!-- Failure -->
+        <section id="screen-failed" class="screen modal" hidden>
+          <p class="eyebrow">Sortie Failed</p>
+          <h2 id="fail-title">Kestrel grounded</h2>
+          <p id="fail-text" class="muted-text"></p>
+          <div class="stack">
+            <button id="btn-fail-retry" class="btn btn-primary" type="button">Retry Checkpoint</button>
+            <button id="btn-fail-restart" class="btn" type="button">Restart Mission</button>
+            <button id="btn-fail-hangar" class="btn" type="button">Return to Hangar</button>
+          </div>
+        </section>
+
+        <!-- Debrief -->
+        <section id="screen-debrief" class="screen modal debrief" hidden>
+          <p class="eyebrow" id="debrief-eyebrow">Debrief</p>
+          <div class="campaign-banner" id="debrief-campaign" hidden>
+            <span class="campaign-ribbon">Campaign Complete</span>
+            <p>The Windward Squadron has broken the gale. All three fronts are clear skies again.</p>
+          </div>
+          <h2 id="debrief-title">Sortie complete</h2>
+          <div class="wings" id="debrief-wings" aria-label="Wing rating"></div>
+          <dl class="stats" id="debrief-stats"></dl>
+          <p id="debrief-unlock" class="unlock" hidden></p>
+          <button id="btn-next" class="btn btn-primary btn-next" type="button" hidden>Next Mission</button>
+          <div class="row">
+            <button id="btn-replay" class="btn" type="button">Fly Again</button>
+            <button id="btn-debrief-hangar" class="btn" type="button">Return to Hangar</button>
+          </div>
+        </section>
+
+        <pre id="perf-overlay" class="perf-overlay" hidden></pre>
+      </div>
+    </div>
+  </body>
+</html>
